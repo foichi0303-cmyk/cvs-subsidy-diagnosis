@@ -96,11 +96,11 @@
         triggers: ["chingin"],
         advisor: "社会保険労務士",
         status: "current",
-        name: "キャリアアップ助成金（賃金規定等改定／処遇改善コース等）",
-        amountGuide: "【1人あたり】約4万円〜10万円程度（引上げ幅や社会保険適用等のコース別）",
-        example: "例：対象パート5人の時給規定を3%以上アップ → 約20万円〜35万円程度の目安",
-        summary: "パート・アルバイトの時給引き上げ、賞与・退職金制度導入、社会保険適用拡大に対応する候補です。",
-        note: "※事前計画書の提出が必要です。"
+        name: "キャリアアップ助成金（賃金規定等改定コース）",
+        amountGuide: "【1人あたり】約4万円〜7万円程度（引上げ幅3%以上／5%以上などの区分・中小企業の場合）※年度・コース要件で変動",
+        example: "例：パート・アルバイト5人の「基本給」または「役職手当（リーダー手当等）を含む賃金規定」を3%以上アップ → 約20万円〜35万円程度の目安",
+        summary: "すべての有期雇用労働者、または雇用形態別など一定区分全体の賃金規定を改定し、基本給を3%以上（5%以上等の区分あり）引き上げる場合の候補です。就業規則等に明確に定めた「役職手当」（サブマネージャー手当・シフトリーダー手当など）の引き上げや新設も、要件を満たせば対象になり得ます。",
+        note: "※特定の1人だけに口頭や個別対応で手当をつけるケースは対象外になりやすいです。改定前の「キャリアアップ計画書」提出、就業規則への明記、改定後6か月分の賃金支払いと出勤簿・賃金台帳の整備が必要です。"
       },
       // --- 補助金 ---
       {
@@ -201,7 +201,15 @@
           "雇用契約書・労働条件通知書（写し）：転換前と転換後の両方",
           "出勤簿・タイムカード（写し）：転換前6か月＋転換後6か月分",
           "賃金台帳（写し）：転換前6か月＋転換後6か月分"
-        ]
+        ],
+        extra: {
+          title: "（参考）賃金規定等改定コース（時給アップ・役職手当）",
+          items: [
+            { label: "対象となる改定", text: "基本給の引き上げだけでなく、役職手当（責任者手当・リーダー手当など）を賃金規定に定めて区分全体で3%以上引き上げる場合も含まれ得る。" },
+            { label: "主な必要書類", text: "キャリアアップ計画書（事前提出）、改定前後の就業規則（賃金規定）、雇用契約書、出勤簿・タイムカード、賃金台帳（改定前後6か月分）。" },
+            { label: "注意点", text: "個別・口頭の手当支給はNG。必ず規定化して一定区分全体に適用すること。" }
+          ]
+        }
       },
       {
         open: false,
@@ -1070,6 +1078,34 @@
       color: var(--slate-800);
     }
 
+    .acc-extra-box {
+      background: var(--emerald-50);
+      border: 2px solid var(--emerald-200);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .acc-extra-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 900;
+      color: var(--emerald-900);
+    }
+
+    .acc-extra-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 14px;
+      color: var(--slate-800);
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
     .common-warn-text {
       margin: 0;
       font-size: 15px;
@@ -1820,6 +1856,13 @@
                 ${d.docs.map(doc => `<li>${doc}</li>`).join("")}
               </ul>
             </div>
+            ${d.extra ? `
+            <div class="acc-extra-box">
+              <p class="acc-extra-title">💡 ${d.extra.title}</p>
+              <ul class="acc-extra-list">
+                ${d.extra.items.map(it => `<li><strong>${it.label}：</strong>${it.text}</li>`).join("")}
+              </ul>
+            </div>` : ""}
           </div>
         </details>`).join("");
     }
