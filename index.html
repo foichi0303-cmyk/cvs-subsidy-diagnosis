@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="コンビニエンスストア経営者・オーナー向けの助成金らくらく診断（補助金・法改正予定・ざっくり試算・主要3助成金ガイド付き）。" />
+  <meta name="theme-color" content="#047857" />
+  <title>コンビニ向け 助成金・補助金 らくらく診断</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23047857'/><text x='50' y='67' font-size='54' font-weight='bold' text-anchor='middle' fill='%23ffffff'>W</text></svg>" />
+
+  <!-- POPで高齢者にも読みやすい丸ゴシックフォント -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    // =========================================================================
+    // ★ データ更新エリア（法改正や制度変更時はここを書き換えるだけ）
+    // =========================================================================
+    const LAST_UPDATED = "2026/12/30";
+    const NEXT_REVIEW  = "2027/04";
+
+    // status: 'current'(現行) | 'revised'(改正済) | 'upcoming'(今後予定) | 'check'(要確認)
+    const STATUS_META = {
+      current:  { label: "現行",     cls: "badge-current" },
+      revised:  { label: "改正済",   cls: "badge-revised" },
+      upcoming: { label: "今後予定", cls: "badge-upcoming" },
+      check:    { label: "要確認",   cls: "badge-check" }
+    };
+
+    const PROGRAMS = [
+      // --- 助成金 ---
+      {
+        id: "career_seishain",
+        type: "josei",
+        triggers: ["seishain"],
+        advisor: "社会保険労務士",
+        status: "current",
+        name: "キャリアアップ助成金（正社員化コース）",
+        amountGuide: "【1人あたり】約80万円（中小企業・有期→正規、2期合計）※重点支援対象者等の要件あり",
+        example: "例：パート2人を正社員化できた場合 → 合計 約160万円の目安（要件満たす場合）",
+        summary: "パート・アルバイト等の有期雇用スタッフを、正規雇用（正社員）にステップアップさせた場合の候補です。",
+        note: "※外国人も要件を満たせば対象になり得ますが、技能実習・特定技能1号は原則対象外（2号は対象）。"
+      },
+      {
+        id: "tokukai",
+        type: "josei",
+        triggers: ["senior"],
+        advisor: "社会保険労務士",
+        status: "current",
+        name: "特定求職者雇用開発助成金",
+        amountGuide: "【1人あたり】約50万円〜70万円（短時間労働者は約30万円〜50万円）",
+        example: "例：60歳以上の週20時間以上パートを1人採用 → 約30万円〜50万円の目安",
+        summary: "60歳以上の高齢者や母子家庭の母など、就職困難者をハローワーク等の紹介で雇用する場合の候補です。",
+        note: "※必ず「採用前」にハローワーク等を経由する手順が必要です。"
+      },
+      {
+        id: "ryoritsu",
+        type: "josei",
+        triggers: ["ryoritsu"],
+        advisor: "社会保険労務士",
+        status: "current",
+        name: "両立支援等助成金",
+        amountGuide: "【1人あたり】約30万円〜50万円（コース・代替要員確保等の条件による）",
+        example: "例：育休取得者の代替スタッフを確保した場合 → 約30万円〜50万円程度の目安",
+        summary: "育児・介護と仕事の両立支援（代替スタッフの確保や柔軟なシフト制度整備など）に取り組む場合の候補です。",
+        note: "※年度ごとにコース要件の見直しがあるため最新要綱を確認してください。"
+      },
+      {
+        id: "foreign_env",
+        type: "josei",
+        triggers: ["foreign"],
+        advisor: "社会保険労務士",
+        status: "revised",
+        name: "人材確保等支援助成金（外国人労働者就労環境整備助成コース）",
+        amountGuide: "【1事業所あたり】20万円（必須取組）〜 最大25万円（一時帰国休暇制度追加時・1回限り）",
+        example: "例：就業規則の多言語化＋責任者選任 → 20万円／一時帰国休暇も取得 → 25万円",
+        summary: "雇用労務責任者の選任＋就業規則等の多言語化などの必須取組で20万円、一時帰国休暇の取得で最大25万円。",
+        note: "※2026年10月1日以降の計画提出分から改正（旧・最大80万円から変更済）。"
+      },
+      {
+        id: "gyomu_kaizen",
+        type: "josei",
+        triggers: ["gyomu"],
+        advisor: "社会保険労務士（設備面は行政書士等と連携）",
+        status: "current",
+        name: "業務改善助成金",
+        amountGuide: "【上限の目安】約30万円〜600万円（引上げ額・人数・事業場規模により変動）",
+        example: "例：時給+50円を4人以上に引上げ＋100万円の設備導入 → 補助率3/4等なら約75万円の目安",
+        summary: "お店の中で一番低い時給（事業場内最低賃金）の引き上げと、生産性向上の設備投資をセットで行う候補です。",
+        note: "※交付決定の前に設備を発注すると対象外になります。"
+      },
+      {
+        id: "career_chingin",
+        type: "josei",
+        triggers: ["chingin"],
+        advisor: "社会保険労務士",
+        status: "current",
+        name: "キャリアアップ助成金（賃金規定等改定／処遇改善コース等）",
+        amountGuide: "【1人あたり】約4万円〜10万円程度（引上げ幅や社会保険適用等のコース別）",
+        example: "例：対象パート5人の時給規定を3%以上アップ → 約20万円〜35万円程度の目安",
+        summary: "パート・アルバイトの時給引き上げ、賞与・退職金制度導入、社会保険適用拡大に対応する候補です。",
+        note: "※事前計画書の提出が必要です。"
+      },
+      // --- 補助金 ---
+      {
+        id: "shoryokuka",
+        type: "hojo",
+        triggers: ["shoryoku"],
+        advisor: "行政書士・認定支援機関・商工会等",
+        status: "current",
+        name: "中小企業省力化投資補助金",
+        amountGuide: "【補助率】原則1/2（上限：従業員数に応じ 約200万円〜1,500万円）",
+        example: "例：100万円の清掃ロボ導入（補助率1/2）→ 約50万円補助／自己負担 約50万円",
+        summary: "清掃ロボット、自動釣銭機、省エネ設備などの人手不足解消に役立つ機器導入の候補です。",
+        note: "※2027年度にIT/AI導入補助金との一本化方針が示されています。"
+      },
+      {
+        id: "it_hojo",
+        type: "hojo",
+        triggers: ["it"],
+        advisor: "行政書士・IT導入支援事業者等",
+        status: "current",
+        name: "IT導入補助金（デジタル化・AI導入補助金）",
+        amountGuide: "【補助率】1/2〜3/4等（上限：約5万円〜450万円、インボイス枠等あり）",
+        example: "例：60万円の発注・シフト・会計ソフト導入（補助率1/2）→ 約30万円補助／自己負担 約30万円",
+        summary: "シフト管理、発注・在庫管理、会計ソフトなどの業務効率化ツールの導入候補です。",
+        note: "※登録されたITツール・支援事業者経由での申請が必須です。"
+      },
+      {
+        id: "jizokuka",
+        type: "hojo",
+        triggers: ["jizoku"],
+        advisor: "行政書士・商工会・商工会議所",
+        status: "current",
+        name: "小規模事業者持続化補助金",
+        amountGuide: "【補助率】原則2/3（通常枠 上限50万円、賃上げ特例枠等で最大200万〜250万円）",
+        example: "例：75万円の店舗改装・チラシ制作（通常枠2/3）→ 約50万円補助／自己負担 約25万円",
+        summary: "店舗改装、新サービス用什器、販路開拓のチラシ・Web制作等の候補です。",
+        note: "※小売業は原則「常時使用する従業員5人以下」等の小規模要件があります。"
+      }
+    ];
+
+    const TIMELINE = [
+      {
+        date: "2026年10月〜",
+        status: "revised",
+        title: "外国人労働者就労環境整備助成コースの改定（施行済）",
+        desc: "計画提出分から助成額が見直され、必須取組20万円／一時帰国休暇制度追加で最大25万円（事業主単位・1回）へ。"
+      },
+      {
+        date: "2027年4月1日（予定）",
+        status: "upcoming",
+        title: "「育成就労制度」のスタート",
+        desc: "外国人雇用の新規受け入れが原則として新制度へ移行予定。受け入れ店舗・監理団体の要件確認が必要です。"
+      },
+      {
+        date: "2027年度（令和9年度・見通し）",
+        status: "upcoming",
+        title: "省力化・デジタル化・AI投資補助金への一本化方針",
+        desc: "中小企業省力化投資補助金とデジタル化・AI導入補助金が統合される方向。あわせて「賃上げ」加点がさらに重視される見通しです。"
+      }
+    ];
+
+    // ★ 主要3助成金ガイド用データ（令和8年度／2026年度基準）
+    const MAJOR3_TABLE = [
+      {
+        name: "キャリアアップ助成金（正社員化コース）",
+        usage: "優秀なバイト・パートを正社員（店長候補など）に登用",
+        amount: "1人あたり 40万円（重点支援対象者は 80万円※1）",
+        rule: "転換する前日までに計画書を提出し、転換後6か月分の賃金を支払ってから2か月以内に申請"
+      },
+      {
+        name: "業務改善助成金",
+        usage: "最低賃金の引き上げ＋POSレジや清掃機器などの設備投資",
+        amount: "上限 40万円〜240万円（助成率 3/4〜4/5※2）",
+        rule: "地域別最低賃金の発効日の前日までに申請・賃上げを完了"
+      },
+      {
+        name: "特定求職者雇用開発助成金（特定就職困難者コース）",
+        usage: "ハローワーク等経由で60歳以上の高齢者や障害者などを雇用",
+        amount: "1人あたり 60万円〜120万円（対象者・労働時間による）",
+        rule: "雇い入れから6か月ごと（第1期・第2期…）に支給申請"
+      }
+    ];
+
+    const MAJOR3_DETAILS = [
+      {
+        open: true,
+        title: "① キャリアアップ助成金（正社員化コース）",
+        sub: "支給額の目安（中小企業・1年度1事業所あたり20人まで）",
+        amounts: [
+          "有期雇用 → 正規：40万円（重点支援対象者は80万円＝40万円×2期）",
+          "無期雇用 → 正規：20万円（重点支援対象者は40万円＝20万円×2期）"
+        ],
+        note: "※転換前6か月と比べて、賃金を3％以上増額させることが要件。",
+        docs: [
+          "キャリアアップ計画書（転換日の前日までに届出）",
+          "支給申請書、支給要件確認申立書",
+          "就業規則（写し）：正社員転換制度の規定が明記されたもの",
+          "雇用契約書・労働条件通知書（写し）：転換前と転換後の両方",
+          "出勤簿・タイムカード（写し）：転換前6か月＋転換後6か月分",
+          "賃金台帳（写し）：転換前6か月＋転換後6か月分"
+        ]
+      },
+      {
+        open: false,
+        title: "② 業務改善助成金",
+        sub: "支給額の目安（事業場規模30人未満・引上げ人数1〜3人の場合）",
+        amounts: [
+          "50円コース：1人で40万円／2〜3人で70万円",
+          "70円コース：1人で50万円／2〜3人で100万円",
+          "90円コース：1人で100万円／2〜3人で240万円"
+        ],
+        note: "※助成率：引上げ前の事業場内最低賃金が1,050円未満なら4/5、1,050円以上なら3/4。設備投資費×助成率と上記上限額のいずれか低い方を支給。",
+        docs: [
+          "交付申請書・事業実施計画書（設備導入の契約・発注前に提出）",
+          "導入予定の設備の見積書（相見積もり等）",
+          "就業規則（写し）：引上げ後の事業場内最低賃金を規定したもの",
+          "賃金台帳・出勤簿（写し）：直近3か月分程度＋引上げ後",
+          "（実績報告時）領収書、納品書、導入設備の写真、振込控"
+        ]
+      },
+      {
+        open: false,
+        title: "③ 特定求職者雇用開発助成金（特定就職困難者コース）",
+        sub: "支給額の目安（中小企業・週30時間以上の場合）",
+        amounts: [
+          "60歳以上の高年齢者：1年間で60万円",
+          "障害者（重度等を除く身体・知的）：2年間で120万円"
+        ],
+        note: "※週20時間以上30時間未満の短時間労働者の場合は、障害者で2年間80万円など減額。",
+        docs: [
+          "支給申請書・対象労働者雇用状況等申立書・支給要件確認申立書",
+          "労働者名簿・雇用契約書（労働条件通知書）（写し）",
+          "出勤簿・タイムカード（写し）：支給対象期6か月分",
+          "賃金台帳（写し）：支給対象期6か月分（※令和8年度から未提出は明確に不支給扱い）",
+          "対象者ごとの確認書類（高齢者は免許証・住民票等、母子家庭の母等は児童扶養手当証書、障害者は障害者手帳の写し等）",
+          "就業規則（写し）：定年・継続雇用制度の記載ページ"
+        ]
+      }
+    ];
+  </script>
+
+  <style>
+    :root {
+      --emerald-950: #022c22;
+      --emerald-900: #064e3b;
+      --emerald-800: #065f46;
+      --emerald-700: #047857;
+      --emerald-600: #059669;
+      --emerald-400: #34d399;
+      --emerald-300: #6ee7b7;
+      --emerald-200: #a7f3d0;
+      --emerald-100: #d1fae5;
+      --emerald-50:  #ecfdf5;
+
+      --orange-950: #431407;
+      --orange-700: #c2410c;
+      --orange-500: #f97316;
+      --orange-300: #fdba74;
+      --orange-200: #fed7aa;
+      --orange-100: #ffedd5;
+      --orange-50:  #fff7ed;
+
+      --sky-950: #082f49;
+      --sky-700: #0369a1;
+      --sky-600: #0284c7;
+      --sky-400: #38bdf8;
+      --sky-300: #7dd3fc;
+      --sky-200: #bae6fd;
+      --sky-100: #e0f2fe;
+      --sky-50:  #f0f9ff;
+
+      --blue-950: #172554;
+      --blue-800: #1e40af;
+      --blue-700: #1d4ed8;
+      --blue-400: #60a5fa;
+      --blue-300: #93c5fd;
+      --blue-200: #bfdbfe;
+      --blue-50:  #eff6ff;
+
+      --amber-950: #451a03;
+      --amber-900: #78350f;
+      --amber-700: #b45309;
+      --amber-400: #fbbf24;
+      --amber-300: #fcd34d;
+      --amber-200: #fde68a;
+      --amber-50:  #fffbeb;
+
+      --rose-950: #4c0519;
+      --rose-900: #881337;
+      --rose-800: #9f1239;
+      --rose-300: #fda4af;
+      --rose-200: #fecdd3;
+      --rose-100: #ffe4e6;
+      --rose-50:  #fff1f2;
+
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50:  #f8fafc;
+
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 16px rgba(15, 23, 42, 0.10);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "Yu Gothic UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      background: rgba(255, 251, 235, 0.72);
+      color: var(--slate-900);
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================================
+       ヘッダー・5タブナビゲーション
+       ========================================================= */
+    .app-header {
+      background: linear-gradient(180deg, var(--emerald-700) 0%, var(--emerald-800) 100%);
+      color: #ffffff;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 3px 10px rgba(4, 120, 87, 0.22);
+    }
+
+    .header-inner {
+      max-width: 896px;
+      margin: 0 auto;
+      padding: 14px 16px 12px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-title-wrap {
+      min-width: 0;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      line-height: 1.3;
+    }
+
+    .status-bar {
+      margin: 4px 0 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--emerald-100);
+      line-height: 1.4;
+    }
+
+    .btn-header-pdf {
+      flex-shrink: 0;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--emerald-800);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.15s ease, transform 0.1s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-header-pdf:hover { background: var(--emerald-50); }
+    .btn-header-pdf:active { transform: scale(0.97); }
+    .btn-header-pdf svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+    .tab-nav {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .tab-btn {
+      min-height: 44px;
+      padding: 8px 4px;
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 900;
+      white-space: nowrap;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--emerald-100);
+      transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tab-btn-span2 {
+      grid-column: span 2;
+    }
+
+    .tab-btn:hover { background: rgba(255, 255, 255, 0.18); }
+    .tab-btn:active { transform: scale(0.97); }
+    .tab-btn.is-active {
+      background: #ffffff;
+      color: var(--emerald-800);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+
+    /* =========================================================
+       メインレイアウト
+       ========================================================= */
+    .app-main {
+      max-width: 896px;
+      margin: 0 auto;
+      padding: 18px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* 免責事項 */
+    .disclaimer-box {
+      background: #ffffff;
+      border: 2px solid var(--amber-400);
+      border-radius: 18px;
+      padding: 14px 16px;
+      font-size: 14px;
+      color: var(--amber-950);
+      line-height: 1.65;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .disclaimer-label {
+      color: var(--amber-700);
+      font-weight: 900;
+    }
+
+    /* =========================================================
+       ステップ枠
+       ========================================================= */
+    .step-box {
+      border-radius: 24px;
+      padding: 18px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .step-box-orange  { background: var(--orange-50);  border: 4px solid var(--orange-200); }
+    .step-box-emerald { background: var(--emerald-50); border: 4px solid var(--emerald-300); }
+    .step-box-sky     { background: var(--sky-50);     border: 4px solid var(--sky-200); }
+    .step-box-blue    { background: var(--blue-50);    border: 4px solid var(--blue-300); }
+
+    .step-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+    }
+
+    .step-header-orange  { border-bottom: 2px solid var(--orange-200); }
+    .step-header-emerald { border-bottom: 2px solid var(--emerald-300); }
+    .step-header-sky     { border-bottom: 2px solid var(--sky-200); }
+    .step-header-blue    { border-bottom: 2px solid var(--blue-300); }
+
+    .step-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-pill {
+      display: inline-block;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .step-pill-orange  { background: var(--orange-500); }
+    .step-pill-emerald { background: var(--emerald-600); }
+    .step-pill-sky     { background: var(--sky-600); }
+    .step-pill-blue    { background: var(--blue-700); }
+
+    .step-heading {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 900;
+      line-height: 1.35;
+    }
+
+    .step-heading-orange  { color: var(--orange-950); }
+    .step-heading-emerald { color: var(--emerald-950); }
+    .step-heading-sky     { color: var(--sky-950); }
+    .step-heading-blue    { color: var(--blue-950); }
+
+    .btn-reset {
+      flex-shrink: 0;
+      white-space: nowrap;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-reset-orange { border: 2px solid var(--orange-300); color: var(--orange-700); }
+    .btn-reset-orange:hover { background: var(--orange-100); }
+    .btn-reset-sky { border: 2px solid var(--sky-300); color: var(--sky-700); }
+    .btn-reset-sky:hover { background: var(--sky-100); }
+
+    /* 質問カード・大前提カード */
+    .q-card {
+      background: #ffffff;
+      border: 2px solid var(--orange-100);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .q-card-req { border-color: var(--rose-200); }
+    .q-card-sky { border-color: var(--sky-100); }
+
+    .q-title {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--slate-800);
+      line-height: 1.5;
+    }
+
+    .q-title-rose { color: var(--rose-800); margin-bottom: 6px; }
+
+    .q-subdesc {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      color: var(--slate-600);
+      line-height: 1.55;
+    }
+
+    .option-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .choice-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 54px;
+      padding: 12px 14px;
+      background: var(--slate-50);
+      border: 2px solid var(--slate-200);
+      border-radius: 14px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--slate-900);
+      line-height: 1.45;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .choice-item:hover { border-color: var(--emerald-400); }
+    .choice-item:active { transform: scale(0.99); }
+
+    .choice-item-req { background: rgba(255, 241, 242, 0.65); border-color: var(--rose-100); }
+    .choice-item-req.is-checked { background: var(--emerald-50); border-color: var(--emerald-400); color: var(--emerald-900); }
+    .choice-item-foreign { background: var(--blue-50); border-color: var(--blue-200); }
+    .choice-item-foreign:hover { border-color: var(--blue-400); }
+    .choice-item-hojo:hover { border-color: var(--sky-400); }
+
+    .choice-item.is-checked {
+      background: var(--emerald-50);
+      border-color: var(--emerald-600);
+      color: var(--emerald-900);
+      box-shadow: 0 0 0 1px rgba(5, 150, 105, 0.15);
+    }
+
+    .choice-item-foreign.is-checked {
+      background: #dbeafe;
+      border-color: var(--blue-800);
+      color: #1e3a8a;
+    }
+
+    .choice-item-hojo.is-checked {
+      background: var(--sky-50);
+      border-color: var(--blue-700);
+      color: var(--blue-950);
+      box-shadow: 0 0 0 1px rgba(29, 78, 216, 0.14);
+    }
+
+    .choice-item input[type="checkbox"] {
+      width: 1.4rem;
+      height: 1.4rem;
+      margin: 0;
+      accent-color: var(--emerald-600);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .choice-item-hojo input[type="checkbox"] { accent-color: var(--blue-700); }
+    .text-blue-strong { color: var(--blue-800); font-weight: 900; }
+
+    /* =========================================================
+       診断結果エリア
+       ========================================================= */
+    .result-wrap { display: flex; flex-direction: column; gap: 14px; }
+
+    .result-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .result-summary-emerald { border: 2px solid var(--emerald-300); color: var(--emerald-900); }
+    .result-summary-blue    { border: 2px solid var(--blue-300);    color: var(--blue-950); }
+
+    .result-empty {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 28px 16px;
+      text-align: center;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--slate-600);
+      line-height: 1.75;
+    }
+
+    .result-empty-emerald { border: 2px dashed var(--emerald-300); }
+    .result-empty-blue    { border: 2px dashed var(--blue-300); }
+
+    .result-grid { display: flex; flex-direction: column; gap: 12px; }
+
+    .alert-rose {
+      background: var(--rose-50);
+      border: 2px solid var(--rose-300);
+      color: var(--rose-900);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.6;
+    }
+
+    .program-card {
+      background: #ffffff;
+      border: 2px solid var(--slate-200);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .program-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .program-name { margin: 0; font-size: 16.5px; font-weight: 900; color: var(--slate-900); line-height: 1.4; }
+
+    .amount-box {
+      background: var(--amber-50);
+      border: 2px solid var(--amber-300);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .amount-guide { margin: 0; font-size: 14.5px; font-weight: 900; color: var(--amber-950); line-height: 1.45; }
+    .amount-example { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--emerald-800); line-height: 1.45; }
+    .program-summary { margin: 0; font-size: 14.5px; color: var(--slate-800); line-height: 1.6; }
+    .program-note { margin: 0; font-size: 13px; color: var(--slate-600); line-height: 1.5; }
+    .program-advisor { margin: 0; padding-top: 8px; border-top: 1px solid var(--slate-100); font-size: 14px; font-weight: 900; color: var(--emerald-800); }
+
+    /* バッジ */
+    .badge {
+      display: inline-block;
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+
+    .badge-current  { background: #d1fae5; color: #064e3b; border-color: #6ee7b7; }
+    .badge-revised  { background: #dbeafe; color: #1e3a8a; border-color: #93c5fd; }
+    .badge-upcoming { background: #ffedd5; color: #7c2d12; border-color: #fdba74; }
+    .badge-check    { background: #e2e8f0; color: #1e293b; border-color: #cbd5e1; }
+
+    /* アクションボタン */
+    .inline-actions { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
+
+    .btn-action {
+      min-height: 52px;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 16px;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.15s ease, transform 0.1s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-action:active { transform: scale(0.98); }
+    .btn-emerald { background: var(--emerald-700); color: #ffffff; }
+    .btn-emerald:hover { background: var(--emerald-800); }
+    .btn-blue { background: var(--blue-700); color: #ffffff; }
+    .btn-blue:hover { background: var(--blue-800); }
+    .btn-secondary { background: var(--slate-800); color: #ffffff; }
+    .btn-secondary:hover { background: var(--slate-900); }
+
+    /* =========================================================
+       タブ3・4・5 共通カード
+       ========================================================= */
+    .section-card {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 20px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-card-slate   { border: 4px solid var(--slate-200); }
+    .section-card-emerald { border: 4px solid var(--emerald-200); }
+    .section-card-orange  { border: 4px solid var(--orange-200); }
+    .section-card-rose    { background: var(--rose-50); border: 4px solid var(--rose-300); }
+
+    .section-head-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .section-title { margin: 0 0 14px; font-size: 1.15rem; font-weight: 900; color: var(--slate-900); }
+    .section-head-row .section-title { margin: 0; }
+    .section-title-emerald { color: var(--emerald-950); }
+    .section-title-orange  { color: var(--orange-950); }
+    .section-title-rose    { color: var(--rose-900); margin-bottom: 8px; }
+
+    .era-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 900;
+      background: var(--emerald-100);
+      color: var(--emerald-900);
+      border: 1.5px solid var(--emerald-300);
+      padding: 4px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* タイムライン */
+    .timeline-list { display: flex; flex-direction: column; gap: 14px; }
+    .timeline-item { border-left: 4px solid var(--emerald-600); background: var(--slate-50); border-radius: 0 14px 14px 0; padding: 10px 14px; }
+    .timeline-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+    .timeline-date { font-size: 15.5px; font-weight: 900; color: var(--emerald-900); }
+    .timeline-title { margin: 0; font-size: 16px; font-weight: 900; color: var(--slate-900); }
+    .timeline-desc { margin: 4px 0 0; font-size: 14px; color: var(--slate-700); line-height: 1.6; }
+
+    /* シミュレーター */
+    .sim-desc { margin: -6px 0 14px; font-size: 14px; color: var(--slate-600); line-height: 1.55; }
+    .sim-grid-3 { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 14px; }
+    .sim-grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
+    .field-label { display: block; font-size: 14.5px; font-weight: 700; color: var(--slate-700); margin-bottom: 5px; }
+    .field-input {
+      width: 100%;
+      min-height: 50px;
+      padding: 10px 12px;
+      border: 2px solid var(--slate-300);
+      border-radius: 14px;
+      background: #ffffff;
+      color: var(--slate-900);
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      transition: border-color 0.15s ease;
+    }
+    .field-input:focus { outline: none; border-color: var(--emerald-600); box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14); }
+    .sim-output-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--emerald-50);
+      border: 2px solid var(--emerald-300);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    .sim-output-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--orange-50);
+      border: 2px solid var(--orange-300);
+      border-radius: 16px;
+      padding: 14px 8px;
+      text-align: center;
+    }
+    .sim-out-label { margin: 0; font-size: 12.5px; font-weight: 700; color: var(--slate-700); }
+    .sim-out-val { margin: 3px 0 0; font-size: 20px; font-weight: 900; color: var(--emerald-800); font-variant-numeric: tabular-nums; }
+    .sim-out-val-lg { font-size: 24px; }
+    .sim-out-val-dark { color: var(--slate-900); }
+    .sim-out-val-orange { color: var(--orange-700); }
+    .sim-sub-note { margin: 8px 0 0; font-size: 13px; font-weight: 700; color: var(--slate-600); text-align: right; }
+
+    /* =========================================================
+       タブ5：主要3助成金ガイド（比較表＋アコーディオン）
+       ========================================================= */
+    .table-scroll-hint {
+      margin: 0 0 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--slate-500);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 2px solid var(--slate-200);
+      border-radius: 16px;
+    }
+
+    .compare-table {
+      width: 100%;
+      min-width: 660px;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 14px;
+      background: #ffffff;
+    }
+
+    .compare-table thead tr {
+      background: var(--emerald-700);
+      color: #ffffff;
+    }
+
+    .compare-table th {
+      padding: 12px;
+      font-weight: 900;
+      border-right: 1px solid var(--emerald-600);
+    }
+
+    .compare-table th:last-child { border-right: none; }
+
+    .compare-table tbody tr {
+      border-top: 1px solid var(--slate-200);
+    }
+
+    .compare-table tbody tr:hover {
+      background: rgba(236, 253, 245, 0.55);
+    }
+
+    .compare-table td {
+      padding: 12px;
+      vertical-align: top;
+      border-right: 1px solid var(--slate-200);
+      color: var(--slate-700);
+      line-height: 1.55;
+    }
+
+    .compare-table td:last-child { border-right: none; }
+    .compare-table .col-name { font-weight: 900; color: var(--slate-900); }
+    .compare-table .col-amount { font-weight: 700; color: var(--emerald-900); }
+
+    .footnote-box {
+      margin-top: 14px;
+      background: var(--slate-50);
+      border: 1.5px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--slate-700);
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .footnote-box p { margin: 0; }
+
+    .acc-section-title {
+      margin: 0 0 12px;
+      padding: 0 4px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--slate-800);
+    }
+
+    .acc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .acc-item {
+      background: #ffffff;
+      border: 2px solid var(--slate-200);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .acc-item > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 56px;
+      padding: 14px 16px;
+      background: var(--emerald-50);
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--emerald-950);
+      transition: background 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .acc-item > summary:hover { background: var(--emerald-100); }
+    .acc-item > summary::-webkit-details-marker { display: none; }
+
+    .acc-arrow {
+      width: 22px;
+      height: 22px;
+      color: var(--emerald-700);
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .acc-item[open] .acc-arrow { transform: rotate(180deg); }
+
+    .acc-body {
+      padding: 16px;
+      border-top: 1.5px solid var(--emerald-100);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .acc-amount-box {
+      background: var(--amber-50);
+      border: 2px solid var(--amber-200);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .acc-sub-title {
+      margin: 0 0 6px;
+      font-size: 14.5px;
+      font-weight: 900;
+      color: var(--amber-950);
+    }
+
+    .acc-ul {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 14.5px;
+      line-height: 1.65;
+    }
+
+    .acc-ul-bold { font-weight: 700; color: var(--slate-800); }
+    .acc-ul-docs { color: var(--slate-700); }
+
+    .acc-note {
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: var(--amber-900);
+      line-height: 1.5;
+    }
+
+    .acc-docs-title {
+      margin: 0 0 6px;
+      font-size: 14.5px;
+      font-weight: 900;
+      color: var(--slate-800);
+    }
+
+    .common-warn-text {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--rose-950);
+      line-height: 1.7;
+    }
+
+    /* =========================================================
+       スマホ片手操作向け 下部固定アクションバー
+       ========================================================= */
+    .mobile-bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-top: 2px solid var(--emerald-200);
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .mobile-bottom-inner {
+      max-width: 896px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mobile-bottom-inner .btn-action {
+      min-height: 48px;
+      padding: 10px 6px;
+      font-size: 13.5px;
+      border-radius: 14px;
+      white-space: nowrap;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      z-index: 40;
+      background: var(--slate-900);
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 900;
+      box-shadow: var(--shadow-md);
+      white-space: nowrap;
+      max-width: calc(100vw - 24px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================================
+       タブレット・PC向けレスポンシブ調整
+       ========================================================= */
+    @media (min-width: 640px) {
+      body { padding-bottom: 48px; }
+      .app-title { font-size: 1.45rem; }
+      .status-bar { font-size: 13px; }
+      .tab-nav { grid-template-columns: repeat(5, 1fr); }
+      .tab-btn { font-size: 13.5px; }
+      .tab-btn-span2 { grid-column: auto; }
+      .app-main { padding: 22px 18px 36px; }
+      .step-box { padding: 22px; }
+      .inline-actions { flex-direction: row; }
+      .inline-actions .btn-action { flex: 1; }
+      .sim-grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .sim-grid-4 { grid-template-columns: repeat(4, 1fr); }
+      .sim-out-label { font-size: 13.5px; }
+      .sim-out-val { font-size: 22px; }
+      .table-scroll-hint { display: none; }
+      .mobile-bottom-bar { display: none; }
+      .toast { bottom: 28px; }
+    }
+
+    /* =========================================================
+       印刷・PDF出力専用（A4縦 1〜2枚に最適化）
+       ========================================================= */
+    .print-only { display: none; }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm 11mm;
+      }
+
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        font-size: 9pt !important;
+        line-height: 1.38 !important;
+        padding-bottom: 0 !important;
+      }
+
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+
+      .app-main { max-width: 100% !important; padding: 0 !important; gap: 7px !important; }
+      .panel { gap: 7px !important; }
+
+      .print-header { border-bottom: 2px solid #047857; padding-bottom: 5px; margin-bottom: 4px; }
+      .print-header-title { margin: 0; font-size: 13.5pt; font-weight: 900; color: #064e3b; }
+      .print-header-meta { margin: 2px 0 0; font-size: 8pt; font-weight: 700; color: #475569; }
+
+      .disclaimer-box {
+        padding: 5px 9px !important;
+        font-size: 7.5pt !important;
+        line-height: 1.35 !important;
+        border-width: 1.5px !important;
+        border-radius: 5px !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+
+      .print-conditions {
+        background: #f8fafc;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 5px;
+        padding: 5px 9px;
+        font-size: 8pt;
+        line-height: 1.38;
+        break-inside: avoid;
+      }
+
+      .step-box-emerald,
+      .step-box-blue {
+        background: #ffffff !important;
+        border: none !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        gap: 7px !important;
+      }
+
+      .step-header-emerald { border-bottom: 1.5px solid #047857 !important; padding-bottom: 3px !important; }
+      .step-header-blue    { border-bottom: 1.5px solid #1d4ed8 !important; padding-bottom: 3px !important; }
+      .step-heading { font-size: 10.5pt !important; }
+
+      .result-summary-bar {
+        padding: 4px 9px !important;
+        font-size: 8.5pt !important;
+        border-width: 1px !important;
+        border-radius: 5px !important;
+        break-inside: avoid;
+      }
+
+      .result-wrap { gap: 7px !important; }
+
+      .result-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 6px !important;
+      }
+
+      .program-card,
+      .section-card,
+      .acc-item {
+        box-shadow: none !important;
+        border: 1.5px solid #94a3b8 !important;
+        border-radius: 6px !important;
+        padding: 7px 9px !important;
+        gap: 4px !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .acc-item { padding: 0 !important; }
+      .acc-item > summary { min-height: auto !important; padding: 6px 10px !important; font-size: 9.5pt !important; }
+      .acc-body { padding: 7px 10px !important; gap: 6px !important; }
+      .acc-amount-box { padding: 5px 8px !important; border-width: 1px !important; }
+      .acc-sub-title, .acc-docs-title { font-size: 8.5pt !important; margin-bottom: 3px !important; }
+      .acc-ul { font-size: 8pt !important; line-height: 1.38 !important; }
+      .acc-note { font-size: 7.5pt !important; margin-top: 4px !important; }
+
+      .table-wrap { overflow: visible !important; border-width: 1px !important; border-radius: 4px !important; }
+      .compare-table { min-width: 0 !important; width: 100% !important; font-size: 8pt !important; }
+      .compare-table th, .compare-table td { padding: 5px 6px !important; }
+      .footnote-box { margin-top: 6px !important; padding: 5px 8px !important; font-size: 7.5pt !important; }
+      .common-warn-text { font-size: 8.5pt !important; line-height: 1.45 !important; }
+
+      .program-name { font-size: 9pt !important; line-height: 1.25 !important; }
+      .amount-box { padding: 4px 7px !important; border-width: 1px !important; border-radius: 4px !important; gap: 2px !important; }
+      .amount-guide { font-size: 8pt !important; line-height: 1.3 !important; }
+      .amount-example { font-size: 7.5pt !important; line-height: 1.3 !important; }
+      .program-summary { font-size: 8pt !important; line-height: 1.32 !important; }
+      .program-note { font-size: 7pt !important; line-height: 1.28 !important; }
+      .program-advisor { padding-top: 3px !important; font-size: 7.5pt !important; }
+      .badge { font-size: 7pt !important; padding: 1px 6px !important; border-width: 1px !important; }
+      .alert-rose { padding: 5px 8px !important; font-size: 7.8pt !important; border-radius: 4px !important; break-inside: avoid; }
+      .timeline-list { gap: 7px !important; }
+      .timeline-item { padding: 5px 9px !important; break-inside: avoid; }
+      .field-input { min-height: auto !important; padding: 4px 6px !important; font-size: 10pt !important; border-width: 1px !important; }
+      .sim-out-val { font-size: 12pt !important; }
+
+      .print-footer {
+        margin-top: 6px;
+        padding-top: 5px;
+        border-top: 1px solid #cbd5e1;
+        font-size: 7.5pt;
+        color: #64748b;
+        text-align: right;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ヘッダー & 現在の状況ステータスバー -->
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="header-title-wrap">
+          <h1 class="app-title">🏪 助成金 らくらく診断（補助金・ガイド付き）</h1>
+          <p class="status-bar" id="status-bar-text">読み込み中...</p>
+        </div>
+        <button type="button" onclick="saveAsPDF()" class="btn-header-pdf" aria-label="PDFで保存・印刷">
+          <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          PDFで保存
+        </button>
+      </div>
+
+      <!-- 5タブ切替 -->
+      <nav class="tab-nav" role="tablist" aria-label="機能切替">
+        <button type="button" role="tab" aria-selected="true" aria-controls="panel-josei" onclick="switchTab('josei')" id="tab-josei" class="tab-btn is-active">1. 助成金診断</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="panel-hojo" onclick="switchTab('hojo')" id="tab-hojo" class="tab-btn">2. 補助金</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="panel-timeline" onclick="switchTab('timeline')" id="tab-timeline" class="tab-btn">3. 法改正予定</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="panel-sim" onclick="switchTab('sim')" id="tab-sim" class="tab-btn">4. ざっくり試算</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="panel-major3" onclick="switchTab('major3')" id="tab-major3" class="tab-btn tab-btn-span2">5. 主要3助成金</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- PDF印刷時専用ヘッダー -->
+    <div class="print-only print-header">
+      <p class="print-header-title">コンビニ店舗向け 助成金・補助金 候補チェックシート</p>
+      <p class="print-header-meta" id="print-meta"></p>
+    </div>
+
+    <!-- 免責事項 -->
+    <div class="disclaimer-box">
+      <strong class="disclaimer-label">【大切なお知らせ】</strong>
+      このアプリは、お店で使えそうな公的制度の候補と金額の目安をわかりやすく整理するものです。金額はあくまで<strong>一般的な目安</strong>であり、実際の受給や申請可否のアドバイスは行えません。くわしい確認は各専門家（<strong>助成金＝社労士、補助金＝行政書士・商工会など</strong>）へご相談ください。
+    </div>
+
+    <!-- タブ1: 助成金診断（メイン） -->
+    <section id="panel-josei" class="panel" role="tabpanel" aria-labelledby="tab-josei">
+      <div class="step-box step-box-orange no-print">
+        <div class="step-header step-header-orange">
+          <div class="step-title-group">
+            <span class="step-pill step-pill-orange">ステップ 1</span>
+            <h2 class="step-heading step-heading-orange">お店のことを選ぶ（助成金の条件えらび）</h2>
+          </div>
+          <button type="button" onclick="resetJosei()" class="btn-reset btn-reset-orange">やり直す</button>
+        </div>
+
+        <div class="q-card q-card-req">
+          <p class="q-title q-title-rose">★ 助成金の大前提チェック（1つずつ確認）</p>
+          <p class="q-subdesc">厚生労働省の助成金は、原則として下の3つを満たす必要があります（人数は「1人以上」いればOK）。</p>
+          <div class="option-list">
+            <label class="choice-item choice-item-req is-checked">
+              <input type="checkbox" id="req-emp" checked onchange="renderJosei()">
+              <span>雇用保険に入っているスタッフが<strong>1人以上</strong>いる</span>
+            </label>
+            <label class="choice-item choice-item-req is-checked">
+              <input type="checkbox" id="req-dismiss" checked onchange="renderJosei()">
+              <span>直近6ヶ月で<strong>会社都合の解雇</strong>をしていない</span>
+            </label>
+            <label class="choice-item choice-item-req is-checked">
+              <input type="checkbox" id="req-book" checked onchange="renderJosei()">
+              <span>出勤簿・賃金台帳があり、残業代の未払い等がない</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <p class="q-title">① スタッフの採用・正社員化・働き方の予定は？（いくつでもOK）</p>
+          <div class="option-list">
+            <label class="choice-item">
+              <input type="checkbox" value="seishain" data-label="パート・アルバイトの正社員化" class="josei-chk" onchange="renderJosei()">
+              <span>パート・アルバイトを「正社員」にしたい</span>
+            </label>
+            <label class="choice-item">
+              <input type="checkbox" value="senior" data-label="60歳以上シニア・母子家庭の方の採用" class="josei-chk" onchange="renderJosei()">
+              <span>60歳以上のシニアや母子家庭の方を採用予定</span>
+            </label>
+            <label class="choice-item">
+              <input type="checkbox" value="ryoritsu" data-label="育児・介護と両立できるシフト制度づくり" class="josei-chk" onchange="renderJosei()">
+              <span>育児や介護と両立できるシフト制度を作りたい</span>
+            </label>
+            <label class="choice-item choice-item-foreign">
+              <input type="checkbox" value="foreign" data-label="外国人スタッフの雇用・採用（多言語化等）" class="josei-chk" onchange="renderJosei()">
+              <span><strong class="text-blue-strong">外国人スタッフ</strong>を雇用・採用予定（多言語化など）</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <p class="q-title">② お給料アップや待遇改善の予定は？（いくつでもOK）</p>
+          <div class="option-list">
+            <label class="choice-item">
+              <input type="checkbox" value="gyomu" data-label="最低賃金アップ＋設備導入" class="josei-chk" onchange="renderJosei()">
+              <span>最低賃金アップと設備導入をセットで考えている</span>
+            </label>
+            <label class="choice-item">
+              <input type="checkbox" value="chingin" data-label="パート時給アップ・賞与/退職金・社保拡大" class="josei-chk" onchange="renderJosei()">
+              <span>パートの時給アップ・賞与/退職金・社会保険の拡大</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div id="print-conditions-josei" class="print-only print-conditions"></div>
+
+      <div class="step-box step-box-emerald">
+        <div class="step-header step-header-emerald">
+          <div class="step-title-group">
+            <span class="step-pill step-pill-emerald no-print">ステップ 2</span>
+            <h2 class="step-heading step-heading-emerald">使える可能性がある助成金・金額の目安</h2>
+          </div>
+        </div>
+
+        <div id="josei-result" class="result-wrap" aria-live="polite"></div>
+
+        <div class="inline-actions no-print">
+          <button type="button" onclick="copyResult('josei')" class="btn-action btn-emerald">
+            📋 結果をコピー（LINEで送る）
+          </button>
+          <button type="button" onclick="saveAsPDF()" class="btn-action btn-secondary">
+            📄 PDFで保存 / 印刷
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- タブ2: 補助金 -->
+    <section id="panel-hojo" class="panel hidden" role="tabpanel" aria-labelledby="tab-hojo">
+      <div class="step-box step-box-sky no-print">
+        <div class="step-header step-header-sky">
+          <div class="step-title-group">
+            <span class="step-pill step-pill-sky">ステップ 1</span>
+            <h2 class="step-heading step-heading-sky">設備投資・IT導入を選ぶ（補助金）</h2>
+          </div>
+          <button type="button" onclick="resetHojo()" class="btn-reset btn-reset-sky">やり直す</button>
+        </div>
+        <div class="q-card q-card-sky">
+          <p class="q-title">お店の設備や機械・IT導入の予定は？（いくつでもOK）</p>
+          <div class="option-list">
+            <label class="choice-item choice-item-hojo">
+              <input type="checkbox" value="shoryoku" data-label="省力化の機械（清掃ロボ・自動釣銭機等）" class="hojo-chk" onchange="renderHojo()">
+              <span>省力化の機械（清掃ロボ・自動釣銭機・省エネ機器等）</span>
+            </label>
+            <label class="choice-item choice-item-hojo">
+              <input type="checkbox" value="it" data-label="発注・シフト管理・会計などのIT/AI導入" class="hojo-chk" onchange="renderHojo()">
+              <span>発注・シフト管理・会計などのITツールやAI導入</span>
+            </label>
+            <label class="choice-item choice-item-hojo">
+              <input type="checkbox" value="jizoku" data-label="店舗改装・什器・チラシ/Web制作" class="hojo-chk" onchange="renderHojo()">
+              <span>お店の改装・新しい什器・宣伝のチラシやWeb制作</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div id="print-conditions-hojo" class="print-only print-conditions"></div>
+
+      <div class="step-box step-box-blue">
+        <div class="step-header step-header-blue">
+          <div class="step-title-group">
+            <span class="step-pill step-pill-blue no-print">ステップ 2</span>
+            <h2 class="step-heading step-heading-blue">使える可能性がある補助金・金額の目安</h2>
+          </div>
+        </div>
+        <div id="hojo-result" class="result-wrap" aria-live="polite"></div>
+        <div class="inline-actions no-print">
+          <button type="button" onclick="copyResult('hojo')" class="btn-action btn-blue">
+            📋 結果をコピー（LINEで送る）
+          </button>
+          <button type="button" onclick="saveAsPDF()" class="btn-action btn-secondary">
+            📄 PDFで保存 / 印刷
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- タブ3: 法改正・制度再編予定 -->
+    <section id="panel-timeline" class="panel hidden" role="tabpanel" aria-labelledby="tab-timeline">
+      <div class="section-card section-card-slate">
+        <h2 class="section-title">📅 2026年〜2027年 主な法改正・制度変更</h2>
+        <div id="timeline-list" class="timeline-list"></div>
+      </div>
+    </section>
+
+    <!-- タブ4: ざっくりシミュレーション -->
+    <section id="panel-sim" class="panel hidden" role="tabpanel" aria-labelledby="tab-sim">
+      <div class="section-card section-card-emerald">
+        <h2 class="section-title section-title-emerald">① 時給アップの年間コスト試算</h2>
+        <p class="sim-desc">パート・アルバイトの時給を上げた場合の年間コスト増の目安です（法定福利費15%込みの概算）。</p>
+        <div class="sim-grid-3">
+          <div>
+            <label for="sim-people" class="field-label">対象人数（人）</label>
+            <input id="sim-people" type="number" inputmode="numeric" value="5" min="0" class="field-input" oninput="calcSim()">
+          </div>
+          <div>
+            <label for="sim-hours" class="field-label">月間の労働時間（h）</label>
+            <input id="sim-hours" type="number" inputmode="numeric" value="80" min="0" class="field-input" oninput="calcSim()">
+          </div>
+          <div>
+            <label for="sim-wage" class="field-label">時給アップ額（円）</label>
+            <input id="sim-wage" type="number" inputmode="numeric" value="50" min="0" class="field-input" oninput="calcSim()">
+          </div>
+        </div>
+        <div class="sim-output-row">
+          <span class="sim-out-label">年間コスト増の目安</span>
+          <span id="sim-wage-out" class="sim-out-val sim-out-val-lg">¥0</span>
+        </div>
+      </div>
+
+      <div class="section-card section-card-orange">
+        <h2 class="section-title section-title-orange">② 省力化設備 投資回収の目安</h2>
+        <p class="sim-desc">補助金を使った場合にもらえる目安額・自己負担額・回収月数をざっくり計算します。</p>
+        <div class="sim-grid-4">
+          <div>
+            <label for="sim-cost" class="field-label">設備費（万円）</label>
+            <input id="sim-cost" type="number" inputmode="decimal" value="150" min="0" class="field-input" oninput="calcSim()">
+          </div>
+          <div>
+            <label for="sim-rate" class="field-label">補助率（%）</label>
+            <input id="sim-rate" type="number" inputmode="numeric" value="50" min="0" max="100" class="field-input" oninput="calcSim()">
+          </div>
+          <div>
+            <label for="sim-saveh" class="field-label">月削減時間（h）</label>
+            <input id="sim-saveh" type="number" inputmode="decimal" value="30" min="0" class="field-input" oninput="calcSim()">
+          </div>
+          <div>
+            <label for="sim-hourly" class="field-label">想定時給（円）</label>
+            <input id="sim-hourly" type="number" inputmode="numeric" value="1100" min="0" class="field-input" oninput="calcSim()">
+          </div>
+        </div>
+        <div class="sim-output-grid-3">
+          <div>
+            <p class="sim-out-label">補助金（目安）</p>
+            <p id="sim-grant-amt" class="sim-out-val">¥0</p>
+          </div>
+          <div>
+            <p class="sim-out-label">自己負担（目安）</p>
+            <p id="sim-net-cost" class="sim-out-val sim-out-val-dark">¥0</p>
+          </div>
+          <div>
+            <p class="sim-out-label">回収期間（目安）</p>
+            <p id="sim-payback" class="sim-out-val sim-out-val-orange">0 ヶ月</p>
+          </div>
+        </div>
+        <p id="sim-monthly-save" class="sim-sub-note"></p>
+      </div>
+    </section>
+
+    <!-- ★ タブ5: 主要3助成金ガイド（令和8年度／2026年度基準） -->
+    <section id="panel-major3" class="panel hidden" role="tabpanel" aria-labelledby="tab-major3">
+      <div class="section-card section-card-emerald">
+        <div class="section-head-row">
+          <h2 class="section-title section-title-emerald">📘 主要3助成金の比較一覧</h2>
+          <span class="era-pill">令和8年度（2026年度）基準</span>
+        </div>
+
+        <p class="table-scroll-hint no-print">← 表は左右にスクロールできます →</p>
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>助成金名</th>
+                <th>主な使いどころ</th>
+                <th>支給額の目安（中小企業）</th>
+                <th>申請の鉄則・期限</th>
+              </tr>
+            </thead>
+            <tbody id="major3-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="footnote-box">
+          <p><strong>※1</strong> キャリアアップ助成金（正社員化コース）の「重点支援対象者」は、40万円×2期に分けて支給。無期雇用からの転換は半額（通常20万円／重点支援40万円）。</p>
+          <p><strong>※2</strong> 業務改善助成金の引き上げコースは50円・70円・90円の3段階。引き上げる人数や事業場内最低賃金（1,050円未満か以上か）で上限額と助成率が変わる。</p>
+        </div>
+      </div>
+
+      <!-- 各助成金の詳細と必要書類（アコーディオン） -->
+      <div>
+        <h3 class="acc-section-title">📂 各助成金の詳細と主な必要書類（タップで開閉）</h3>
+        <div id="major3-accordions" class="acc-list"></div>
+      </div>
+
+      <!-- 共通の注意点 -->
+      <div class="section-card section-card-rose">
+        <h3 class="section-title section-title-rose">⚠️ 共通して最も気をつけるべきポイント</h3>
+        <p class="common-warn-text">
+          どの助成金も、<strong>「雇用契約書」「出勤簿（タイムカード）」「賃金台帳」の3点セット</strong>が審査の土台となる。特に令和8年度は賃金台帳の不備や未提出に対するチェックが厳格化されているため、申請前に1分単位の打刻漏れや計算ミスがないか確認すること。
+        </p>
+      </div>
+    </section>
+
+    <!-- PDF印刷時フッター -->
+    <div class="print-only print-footer" id="print-footer"></div>
+  </main>
+
+  <!-- スマホ片手操作向け 下部固定アクションバー（スマホ幅のみ表示） -->
+  <div class="mobile-bottom-bar no-print" role="region" aria-label="共有・保存アクション">
+    <div class="mobile-bottom-inner">
+      <button type="button" onclick="copyActiveResult()" id="btn-copy-mobile" class="btn-action btn-emerald">
+        📋 LINE用にコピー
+      </button>
+      <button type="button" onclick="saveAsPDF()" id="btn-pdf-mobile" class="btn-action btn-secondary">
+        📄 PDFで保存
+      </button>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="copy-toast" class="toast hidden no-print" role="status" aria-live="polite"></div>
+
+  <script>
+    // =========================================================================
+    // アプリケーションロジック
+    // =========================================================================
+    let currentTab = "josei";
+    let toastTimer = null;
+
+    function init() {
+      const c = { current: 0, revised: 0, upcoming: 0 };
+      PROGRAMS.forEach(p => { if (c[p.status] !== undefined) c[p.status]++; });
+      TIMELINE.forEach(t => { if (t.status === "upcoming") c.upcoming++; });
+
+      const bar = `最終更新：${LAST_UPDATED}（次回見直し：${NEXT_REVIEW}）｜現行${c.current}・改正済${c.revised}・今後予定${c.upcoming}`;
+      document.getElementById("status-bar-text").textContent = bar;
+      updatePrintMeta(bar);
+
+      renderTimeline();
+      renderJosei();
+      renderHojo();
+      renderMajor3();
+      calcSim();
+    }
+
+    function updatePrintMeta(statusText) {
+      const now = new Date();
+      const printDate = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")}`;
+      const metaEl = document.getElementById("print-meta");
+      if (metaEl) {
+        metaEl.textContent = `${statusText} ｜ 出力日：${printDate}`;
+      }
+      const footerEl = document.getElementById("print-footer");
+      if (footerEl) {
+        footerEl.textContent = `コンビニ向け 助成金・補助金 らくらく診断（データ基準日：${LAST_UPDATED}）`;
+      }
+    }
+
+    function switchTab(name) {
+      currentTab = name;
+      ["josei", "hojo", "timeline", "sim", "major3"].forEach(id => {
+        const panel = document.getElementById(`panel-${id}`);
+        const btn = document.getElementById(`tab-${id}`);
+        const active = id === name;
+        panel.classList.toggle("hidden", !active);
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", String(active));
+      });
+
+      const mobileCopyBtn = document.getElementById("btn-copy-mobile");
+      if (mobileCopyBtn) {
+        mobileCopyBtn.classList.toggle("btn-blue", name === "hojo");
+        mobileCopyBtn.classList.toggle("btn-emerald", name !== "hojo");
+      }
+
+      window.scrollTo(0, 0);
+    }
+
+    function badgeHTML(status) {
+      const m = STATUS_META[status] || STATUS_META.check;
+      return `<span class="badge ${m.cls}">${m.label}</span>`;
+    }
+
+    function syncChoiceStyles() {
+      document.querySelectorAll(".choice-item").forEach(label => {
+        const input = label.querySelector("input");
+        if (input) {
+          label.classList.toggle("is-checked", input.checked);
+        }
+      });
+    }
+
+    function cardHTML(p) {
+      return `
+        <article class="program-card">
+          <div class="program-head">
+            <h4 class="program-name">${p.name}</h4>
+            ${badgeHTML(p.status)}
+          </div>
+          <div class="amount-box">
+            <p class="amount-guide">💰 ${p.amountGuide}</p>
+            <p class="amount-example">👉 ${p.example}</p>
+          </div>
+          <p class="program-summary">${p.summary}</p>
+          <p class="program-note">${p.note}</p>
+          <p class="program-advisor">🗣️ 相談先の目安：${p.advisor}</p>
+        </article>`;
+    }
+
+    function renderJosei() {
+      syncChoiceStyles();
+
+      const okEmp = document.getElementById("req-emp").checked;
+      const okDismiss = document.getElementById("req-dismiss").checked;
+      const okBook = document.getElementById("req-book").checked;
+      const allReqOk = okEmp && okDismiss && okBook;
+
+      const checkedInputs = Array.from(document.querySelectorAll(".josei-chk:checked"));
+      const checked = checkedInputs.map(el => el.value);
+      const container = document.getElementById("josei-result");
+      const printCondEl = document.getElementById("print-conditions-josei");
+
+      const reqSummary = [
+        `雇用保険1人以上：${okEmp ? "○" : "×"}`,
+        `6ヶ月解雇なし：${okDismiss ? "○" : "×"}`,
+        `帳簿・未払いなし：${okBook ? "○" : "×"}`
+      ].join("／");
+      const selectedLabels = checkedInputs.map(el => el.dataset.label || el.value);
+      printCondEl.innerHTML =
+        `<strong>【大前提チェック】</strong> ${reqSummary}<br>` +
+        `<strong>【選択した助成金の検討項目】</strong> ${selectedLabels.length > 0 ? selectedLabels.join("、") : "未選択"}`;
+
+      if (checked.length === 0) {
+        container.innerHTML = `<div class="result-empty result-empty-emerald">
+          👆 上の「ステップ 1」で、お店にあてはまるものにチェックを入れると、<br>ここに<strong>使える可能性がある助成金・金額の目安</strong>が表示されます！
+        </div>`;
+        return;
+      }
+
+      const matched = PROGRAMS.filter(p => p.type === "josei" && p.triggers.some(t => checked.includes(t)));
+      let warn = "";
+      if (!allReqOk) {
+        const misses = [];
+        if (!okEmp) misses.push("雇用保険加入者1人以上");
+        if (!okDismiss) misses.push("直近6ヶ月の会社都合解雇なし");
+        if (!okBook) misses.push("出勤簿・賃金台帳の整備／未払いなし");
+        warn = `<div class="alert-rose">
+          ⚠️ 大前提チェックで未選択の項目（<strong>${misses.join("・")}</strong>）があります。これらを満たさない場合、助成金は原則対象外となるため、まずは社労士へご相談ください。
+        </div>`;
+      }
+
+      container.innerHTML =
+        `<div class="result-summary-bar result-summary-emerald">
+          <span>該当する助成金候補：${matched.length}件</span>
+          <span>相談先：社会保険労務士</span>
+        </div>` +
+        warn +
+        `<div class="result-grid">${matched.map(p => cardHTML(p)).join("")}</div>`;
+    }
+
+    function renderHojo() {
+      syncChoiceStyles();
+
+      const checkedInputs = Array.from(document.querySelectorAll(".hojo-chk:checked"));
+      const checked = checkedInputs.map(el => el.value);
+      const container = document.getElementById("hojo-result");
+      const printCondEl = document.getElementById("print-conditions-hojo");
+
+      const selectedLabels = checkedInputs.map(el => el.dataset.label || el.value);
+      printCondEl.innerHTML =
+        `<strong>【選択した補助金の検討項目】</strong> ${selectedLabels.length > 0 ? selectedLabels.join("、") : "未選択"}`;
+
+      if (checked.length === 0) {
+        container.innerHTML = `<div class="result-empty result-empty-blue">
+          👆 上の「ステップ 1」で導入したい設備やITにチェックを入れると、<br>ここに<strong>使える可能性がある補助金・金額の目安</strong>が表示されます！
+        </div>`;
+        return;
+      }
+
+      const matched = PROGRAMS.filter(p => p.type === "hojo" && p.triggers.some(t => checked.includes(t)));
+      container.innerHTML =
+        `<div class="result-summary-bar result-summary-blue">
+          <span>該当する補助金候補：${matched.length}件</span>
+          <span>相談先：行政書士・商工会等</span>
+        </div>` +
+        `<div class="result-grid">${matched.map(p => cardHTML(p)).join("")}</div>`;
+    }
+
+    function renderTimeline() {
+      document.getElementById("timeline-list").innerHTML = TIMELINE.map(t => `
+        <div class="timeline-item">
+          <div class="timeline-meta">
+            <span class="timeline-date">${t.date}</span>
+            ${badgeHTML(t.status)}
+          </div>
+          <p class="timeline-title">${t.title}</p>
+          <p class="timeline-desc">${t.desc}</p>
+        </div>`).join("");
+    }
+
+    function renderMajor3() {
+      document.getElementById("major3-table-body").innerHTML = MAJOR3_TABLE.map(r => `
+        <tr>
+          <td class="col-name">${r.name}</td>
+          <td>${r.usage}</td>
+          <td class="col-amount">${r.amount}</td>
+          <td>${r.rule}</td>
+        </tr>`).join("");
+
+      document.getElementById("major3-accordions").innerHTML = MAJOR3_DETAILS.map(d => `
+        <details ${d.open ? "open" : ""} class="acc-item">
+          <summary>
+            <span>${d.title}</span>
+            <svg class="acc-arrow" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </summary>
+          <div class="acc-body">
+            <div class="acc-amount-box">
+              <p class="acc-sub-title">💰 ${d.sub}</p>
+              <ul class="acc-ul acc-ul-bold">
+                ${d.amounts.map(a => `<li>${a}</li>`).join("")}
+              </ul>
+              <p class="acc-note">${d.note}</p>
+            </div>
+            <div>
+              <p class="acc-docs-title">📄 主な必要書類</p>
+              <ul class="acc-ul acc-ul-docs">
+                ${d.docs.map(doc => `<li>${doc}</li>`).join("")}
+              </ul>
+            </div>
+          </div>
+        </details>`).join("");
+    }
+
+    function calcSim() {
+      const people = Math.max(0, Number(document.getElementById("sim-people").value) || 0);
+      const hours  = Math.max(0, Number(document.getElementById("sim-hours").value) || 0);
+      const wage   = Math.max(0, Number(document.getElementById("sim-wage").value) || 0);
+      const yearly = Math.round(people * hours * wage * 12 * 1.15);
+      document.getElementById("sim-wage-out").textContent = "¥" + yearly.toLocaleString();
+
+      const cost   = Math.max(0, Number(document.getElementById("sim-cost").value) || 0) * 10000;
+      const rate   = Math.min(100, Math.max(0, Number(document.getElementById("sim-rate").value) || 0)) / 100;
+      const saveh  = Math.max(0, Number(document.getElementById("sim-saveh").value) || 0);
+      const hourly = Math.max(0, Number(document.getElementById("sim-hourly").value) || 0);
+
+      const grantAmt = Math.round(cost * rate);
+      const net = cost - grantAmt;
+      const monthlySave = Math.round(saveh * hourly);
+      const months = monthlySave > 0 ? (net / monthlySave).toFixed(1) : "—";
+
+      document.getElementById("sim-grant-amt").textContent = "¥" + grantAmt.toLocaleString();
+      document.getElementById("sim-net-cost").textContent = "¥" + net.toLocaleString();
+      document.getElementById("sim-payback").textContent = months + " ヶ月";
+      document.getElementById("sim-monthly-save").textContent =
+        monthlySave > 0 ? `※月間の人件費削減目安：¥${monthlySave.toLocaleString()}/月` : "";
+    }
+
+    function resetJosei() {
+      document.querySelectorAll(".josei-chk").forEach(el => { el.checked = false; });
+      document.getElementById("req-emp").checked = true;
+      document.getElementById("req-dismiss").checked = true;
+      document.getElementById("req-book").checked = true;
+      renderJosei();
+      showToast("助成金の選択をリセットしました");
+    }
+
+    function resetHojo() {
+      document.querySelectorAll(".hojo-chk").forEach(el => { el.checked = false; });
+      renderHojo();
+      showToast("補助金の選択をリセットしました");
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("copy-toast");
+      toast.textContent = message;
+      toast.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add("hidden"), 2500);
+    }
+
+    function copyActiveResult() {
+      copyResult(currentTab === "hojo" ? "hojo" : "josei");
+    }
+
+    function copyResult(type) {
+      const selector = type === "josei" ? ".josei-chk:checked" : ".hojo-chk:checked";
+      const checked = Array.from(document.querySelectorAll(selector)).map(el => el.value);
+      const label = type === "josei" ? "助成金" : "補助金";
+
+      if (checked.length === 0) {
+        showToast(`先に「${label}」のステップ1で項目をチェックしてください`);
+        return;
+      }
+
+      const matched = PROGRAMS.filter(p => p.type === type && p.triggers.some(t => checked.includes(t)));
+      const lines = [
+        `【コンビニ向け ${label}診断結果】`,
+        `基準日：${LAST_UPDATED}`,
+        "",
+        ...matched.map(p => `・${p.name}\n  ${p.amountGuide}\n  ${p.example}\n  （相談先：${p.advisor}）`),
+        "",
+        "※一般的な制度候補と金額の目安です。個別の受給可否・申請は各専門家へご相談ください。"
+      ];
+      const text = lines.join("\n");
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(`${label}の結果をコピーしました！LINE等に貼り付けできます`))
+          .catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(`${label}の結果をコピーしました！LINE等に貼り付けできます`);
+      } catch (e) {
+        showToast("コピーに失敗しました");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function saveAsPDF() {
+      const statusText = document.getElementById("status-bar-text").textContent;
+      updatePrintMeta(statusText);
+      window.print();
+    }
+
+    init();
+  </script>
+</body>
+</html>
